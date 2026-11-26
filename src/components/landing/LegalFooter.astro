@@ -1,0 +1,16 @@
+---
+/* Minimal, distraction-free footer for product landing pages. */
+import site from "../../data/site.json";
+import links from "../../data/legal-links.json";
+const year = new Date().getFullYear();
+---
+<footer class="border-t border-sand bg-white pb-28 md:pb-0">
+  <div class="mx-auto max-w-5xl px-4 py-10 text-center text-xs leading-relaxed text-faint sm:px-6">
+    <nav class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] font-semibold text-muted" aria-label="Legal">
+      {links.map((l) => <a href={l.href} class="hover:text-ink">{l.label}</a>)}
+    </nav>
+    <p class="mx-auto mt-6 max-w-3xl"><strong class="text-muted">Affiliate disclosure:</strong> This page is an independent review published by {site.name}. We may receive a commission for purchases made through links on this page at no additional cost to you. {site.name} does not sell, ship or process orders; all purchases, shipping and refunds are handled by the official manufacturer.</p>
+    <p class="mx-auto mt-3 max-w-3xl"><strong class="text-muted">FDA disclaimer:</strong> *{site.fdaDisclaimer} Results vary between individuals. Consult your doctor before use if you are pregnant, nursing, taking medication or have a medical condition.</p>
+    <p class="mt-6">© {year} {site.name} · {site.operator}</p>
+  </div>
+</footer>

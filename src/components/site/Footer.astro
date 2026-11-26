@@ -1,0 +1,67 @@
+---
+import { getCollection } from "astro:content";
+import Logo from "./Logo.astro";
+import Icon from "../Icon.astro";
+import site from "../../data/site.json";
+import { productUrl, categoryUrl } from "../../lib/utils";
+
+const products = (await getCollection("products")).sort((a, b) => a.data.order - b.data.order);
+const guides = await getCollection("guides");
+const categories = await getCollection("categories");
+const counts: Record<string, number> = {};
+[...products, ...guides].forEach((e) => (counts[e.data.category.id] = (counts[e.data.category.id] ?? 0) + 1));
+const topCats = categories.filter((c) => counts[c.id]).sort((a, b) => counts[b.id] - counts[a.id]).slice(0, 6);
+const year = new Date().getFullYear();
+
+const cols = [
+  { title: "Top Reviews", links: products.slice(0, 5).map((p) => ({ label: p.data.title, href: productUrl(p.id) })) },
+  { title: "Categories", links: topCats.map((c) => ({ label: c.data.name, href: categoryUrl(c.id) })) },
+  {
+    title: "Company",
+    links: [
+      { label: "About Us", href: "/about/" },
+      { label: "How We Evaluate", href: "/methodology/" },
+      { label: "Editorial Team", href: "/editorial-team/" },
+      { label: "Ingredient Guides", href: "/ingredient-guides/" },
+      { label: "Contact", href: "/contact/" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Privacy Policy", href: "/privacy-policy/" },
+      { label: "Terms of Service", href: "/terms/" },
+      { label: "Affiliate & Medical Disclaimer", href: "/disclaimer/" },
+    ],
+  },
+];
+---
+<footer class="mt-auto bg-forest-dark text-white/75">
+  <div class="container-x grid gap-12 py-16 lg:grid-cols-[1.3fr_repeat(4,1fr)]">
+    <div>
+      <div class="[&_span]:text-white [&_.text-faint]:text-white/50"><Logo /></div>
+      <p class="mt-5 max-w-xs text-sm leading-relaxed">Independent supplement research for U.S. buyers. We verify labels, sourcing, pricing and refund terms so you can buy with confidence.</p>
+      <a href={`mailto:${site.email}`} class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-[#D9B27A]"><Icon name="mail" class="h-4 w-4" />{site.email}</a>
+    </div>
+    {cols.map((col) => (
+      <div>
+        <h2 class="eyebrow text-[#D9B27A]">{col.title}</h2>
+        <ul class="mt-5 space-y-3 text-sm">
+          {col.links.map((l) => <li><a href={l.href} class="hover:text-white">{l.label}</a></li>)}
+        </ul>
+      </div>
+    ))}
+  </div>
+
+  <div class="container-x">
+    <div class="grid gap-6 rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-[13px] leading-relaxed md:grid-cols-2">
+      <p><strong class="text-white">Affiliate disclosure:</strong> {site.name} is reader-supported. When you buy through links on our site we may earn a commission at no extra cost to you. Commissions never influence our ratings or which products we review. <a href="/disclaimer/" class="underline underline-offset-2 hover:text-white">Read our full disclosure</a>.</p>
+      <p><strong class="text-white">Medical disclaimer:</strong> Content on this site is for informational purposes only and is not medical advice. Always consult a qualified healthcare professional before starting any supplement. {site.fdaDisclaimer}</p>
+    </div>
+  </div>
+
+  <div class="container-x flex flex-col gap-3 py-8 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
+    <p>© {year} {site.name}. Operated by {site.operator}. All rights reserved.</p>
+    <p>We do not sell, ship or fulfil orders. All purchases are handled by the official manufacturer.</p>
+  </div>
+</footer>

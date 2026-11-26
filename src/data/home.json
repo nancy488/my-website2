@@ -1,0 +1,36 @@
+{
+  "hero": {
+    "eyebrow": "Independent supplement research · United States",
+    "headline": "Know what's in the bottle",
+    "headlineEmphasis": "before you buy it.",
+    "subheadline": "SupplStore audits supplements sold in the U.S. against their official labels, ingredient doses, manufacturing claims, pricing and refund terms, so you can compare them in minutes instead of hours.",
+    "primaryCta": { "text": "Browse reviews", "href": "#featured" },
+    "secondaryCta": { "text": "How we evaluate", "href": "#how-we-evaluate" },
+    "trustPoints": ["No paid placements", "Official-source verified", "Re-checked on a rolling basis"]
+  },
+  "evaluate": {
+    "eyebrow": "How we evaluate supplements",
+    "heading": "Four screens. Every product. No exceptions.",
+    "intro": "Before a supplement gets a review on SupplStore it has to pass the same four-screen audit. If it fails any one of them, we don't publish it, whatever the commission on offer.",
+    "steps": [
+      { "title": "Official source verification", "text": "We confirm one canonical manufacturer page and buy-path, so you don't end up with a counterfeit marketplace listing." },
+      { "title": "Ingredient & dose transparency", "text": "Every active ingredient and its amount must be on the label. Products that hide behind proprietary-blend-only labels are screened out." },
+      { "title": "U.S. GMP-facility manufacturing", "text": "The maker must state that the product is produced in a registered, GMP-compliant facility. We check that claim against the official source." },
+      { "title": "Refund-window honesty", "text": "Money-back terms must be clearly written, at least 60 days, and enforceable directly with the manufacturer." }
+    ],
+    "never": [
+      "Accept payment for a review or a higher rating",
+      "Write customer testimonials or invent buyer stories",
+      "Promise that a supplement will treat or cure a condition",
+      "Sell, ship or handle orders ourselves"
+    ]
+  },
+  "faqs": [
+    { "q": "How do you choose and audit the supplements on this site?", "a": "Every product passes a four-screen audit before it's published: we verify a single official manufacturer source, check ingredient and dose transparency, confirm U.S. GMP-facility manufacturing, and require a clearly stated refund window. Products that fail any screen don't get a published review." },
+    { "q": "Are the links on this website affiliate links?", "a": "Yes. Most outbound links to manufacturers are affiliate links, and we may earn a commission if you buy through one, at no extra cost to you. Every review discloses this, and commissions never influence which products we audit or how we rate them." },
+    { "q": "What does the Editor Score mean?", "a": "It is SupplStore's own editorial rating out of 5, based on our four-screen audit plus label clarity, value per serving and refund terms. It is not an average of customer reviews." },
+    { "q": "Do these products come with money-back guarantees?", "a": "Refund-window honesty is one of our audit screens, so every product we feature has a clearly stated manufacturer guarantee. Terms vary by brand, so always check the official page for the exact window and conditions before ordering." },
+    { "q": "Do you sell or ship any products?", "a": "No. SupplStore is an editorial site. Orders, shipping, refunds and customer service are handled by each product's official manufacturer." },
+    { "q": "How often is pricing updated?", "a": "We re-check official pricing and availability on a rolling basis because brands change bundles and offers without notice. If you spot a mismatch, please tell us through the Contact page." }
+  ]
+}

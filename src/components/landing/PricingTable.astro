@@ -1,0 +1,68 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ProductArt from "../ProductArt.astro";
+import Icon from "../Icon.astro";
+import { money } from "../../lib/utils";
+
+interface Props { product: CollectionEntry<"products"> }
+const d = Astro.props.product.data;
+const { packages, heading, note } = d.pricing;
+---
+<section id="pricing" class="scroll-mt-6 py-20 lg:py-24">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="mx-auto max-w-2xl text-center">
+      <p class="eyebrow text-brand">Official pricing</p>
+      <h2 class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{heading}</h2>
+      <p class="mt-3 text-muted">Bigger packages lower the price per bottle. Every order is covered by the {d.guarantee.days}-day money-back guarantee.</p>
+    </div>
+
+    <div class={`mt-14 grid items-stretch gap-6 ${packages.length >= 3 ? "lg:grid-cols-3" : packages.length === 2 ? "md:grid-cols-2 md:max-w-3xl md:mx-auto" : "max-w-md mx-auto"}`}>
+      {packages.map((pkg) => {
+        const savings = pkg.compareAt ? pkg.compareAt - pkg.total : 0;
+        const href = pkg.url ?? d.affiliateUrl;
+        return (
+          <div class:list={[
+            "relative flex flex-col rounded-[28px] bg-white p-7 text-center",
+            pkg.highlight ? "z-10 border-2 border-brand shadow-[0_30px_60px_-28px_color-mix(in_oklab,var(--brand)_70%,transparent)] lg:-my-4 lg:py-11" : "border border-sand shadow-[0_10px_30px_-22px_rgba(23,32,27,0.35)]",
+            pkg.highlight ? "order-first lg:order-none" : "",
+          ]}>
+            {pkg.badge && (
+              <span class:list={["absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full px-4 py-1 text-xs font-extrabold tracking-wider whitespace-nowrap uppercase", pkg.highlight ? "bg-brand text-white" : "bg-ink text-white"]}>{pkg.badge}</span>
+            )}
+            <p class="text-xl font-extrabold text-ink">{pkg.label}</p>
+            <p class="text-sm font-medium text-muted">{pkg.supply}</p>
+            <div class="mx-auto mt-5 flex h-36 items-end justify-center">
+              <ProductArt name={d.title} color={d.themeColor} shape={d.shape} image={d.image} count={pkg.bottles} class="h-full w-auto" />
+            </div>
+            <p class="mt-5 flex items-end justify-center gap-1">
+              <span class="text-5xl font-extrabold tracking-tight text-ink">{money(pkg.pricePerBottle)}</span>
+              <span class="pb-1.5 text-sm font-semibold text-muted">/ bottle</span>
+            </p>
+            <p class="mt-2 text-sm text-muted">
+              Total {money(pkg.total)}
+              {pkg.compareAt && <span class="ml-1 text-faint line-through">{money(pkg.compareAt)}</span>}
+            </p>
+            {savings > 0 && <p class="mx-auto mt-3 rounded-full bg-brand-tint px-3 py-1 text-xs font-bold text-brand-dark">You save {money(savings)}</p>}
+            <ul class="mt-5 space-y-2 border-t border-dashed border-line pt-5 text-left text-sm">
+              <li class="flex items-center gap-2"><Icon name="truck" class="h-4 w-4 shrink-0 text-brand" />{pkg.shipping}</li>
+              <li class="flex items-center gap-2"><Icon name="refund" class="h-4 w-4 shrink-0 text-brand" />{d.guarantee.days}-day money-back guarantee</li>
+              {pkg.bonus && <li class="flex items-start gap-2"><Icon name="award" class="mt-0.5 h-4 w-4 shrink-0 text-brand" />{pkg.bonus}</li>}
+            </ul>
+            <a href={href} rel="sponsored nofollow noopener" data-cta={`pricing-${pkg.bottles}`} class:list={[
+              "mt-auto inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-4 text-[15px] font-extrabold transition-all",
+              pkg.highlight ? "bg-brand text-white shadow-lg hover:bg-brand-dark" : "border-2 border-brand text-brand-dark hover:bg-brand hover:text-white",
+            ]} style="margin-top: 1.5rem">
+              Buy {pkg.label} <Icon name="arrow" class="h-4 w-4" />
+            </a>
+          </div>
+        );
+      })}
+    </div>
+
+    <div class="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-medium text-muted">
+      <span class="flex items-center gap-1.5"><Icon name="lock" class="h-4 w-4 text-brand" />Secure checkout on the official store</span>
+      <span class="flex items-center gap-1.5"><Icon name="refund" class="h-4 w-4 text-brand" />{d.guarantee.days}-day guarantee</span>
+    </div>
+    {note && <p class="mx-auto mt-4 max-w-2xl text-center text-xs text-faint">{note}</p>}
+  </div>
+</section>

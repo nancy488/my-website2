@@ -1,0 +1,286 @@
+---
+/* =====================================================================
+   MASTER SUPPLEMENT SALES LANDING PAGE TEMPLATE
+   Every product page uses this exact layout. All content and the theme
+   colour come from src/content/products/<slug>.md (CMS-editable).
+   The theme colour is set once as --brand on <html>; every bg-brand /
+   text-brand / border-brand utility below follows it.
+   ===================================================================== */
+import { getCollection, getEntry, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Logo from "../../components/site/Logo.astro";
+import ProductArt from "../../components/ProductArt.astro";
+import Stars from "../../components/Stars.astro";
+import Icon from "../../components/Icon.astro";
+import Faq from "../../components/Faq.astro";
+import PricingTable from "../../components/landing/PricingTable.astro";
+import GuaranteeSeal from "../../components/landing/GuaranteeSeal.astro";
+import LegalFooter from "../../components/landing/LegalFooter.astro";
+import site from "../../data/site.json";
+import { money, buildMonth } from "../../lib/utils";
+
+export async function getStaticPaths() {
+  const products = await getCollection("products");
+  return products.map((p) => ({ params: { slug: p.id }, props: { product: p } }));
+}
+
+const { product } = Astro.props;
+const d = product.data;
+const { Content } = await render(product);
+const category = await getEntry(d.category);
+const pkgs = d.pricing.enabled ? d.pricing.packages : [];
+const fromPrice = pkgs.length ? Math.min(...pkgs.map((p) => p.pricePerBottle)) : null;
+const fromCompare = pkgs.find((p) => p.pricePerBottle === fromPrice);
+// Primary CTAs go straight to the official (affiliate) site; the sidebar
+// button jumps to the on-page pricing table when it is enabled.
+const ctaHref = d.affiliateUrl;
+const pricingHref = d.pricing.enabled && pkgs.length ? "#pricing" : d.affiliateUrl;
+const badgeIcons = ["factory", "flask", "leaf", "award", "shield"];
+const auditScreens = ["Verified official source", "Every dose on the label", "GMP-certified U.S. facility", `${d.guarantee.days}-day refund window`];
+const ctaAttrs = { rel: "sponsored nofollow noopener" };
+---
+<Base title={d.seo.title} description={d.seo.description} noindex={d.seo.noindex} brand={d.themeColor} bodyClass="bg-white">
+
+  <!-- ============ Disclosure + announcement bar ============ -->
+  <div class="bg-ink text-[11.5px] text-white/70 sm:text-xs">
+    <p class="mx-auto max-w-6xl px-4 py-1.5 text-center">
+      <span class="font-bold text-white/90">Advertorial</span> · Independent review by {site.name}. We may earn a commission from purchases made through links on this page. <a href="/disclaimer/#affiliate-disclosure" class="underline underline-offset-2 hover:text-white">Learn more</a>
+      {d.sample && <span class="ml-2 rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase">Demo content</span>}
+    </p>
+  </div>
+  <div class="bg-brand text-white">
+    <p class="mx-auto flex max-w-6xl items-center justify-center gap-2 px-4 py-2.5 text-center text-[13px] font-semibold sm:text-sm">
+      <Icon name="alert" class="hidden h-4 w-4 shrink-0 sm:block" />{d.announcement}
+    </p>
+  </div>
+
+  <!-- ============ Minimal header (no site navigation) ============ -->
+  <header class="border-b border-sand bg-white">
+    <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <Logo compact />
+      <p class="hidden items-center gap-2 text-xs font-semibold text-muted sm:flex">
+        <Icon name="shield" class="h-4 w-4 text-brand" /> Reviewed by the {site.name} editorial team · Updated {buildMonth}
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ HERO (2 columns) ============ -->
+    <section class="relative overflow-hidden bg-gradient-to-b from-brand-soft to-white">
+      <div class="pointer-events-none absolute top-[-20%] left-[-10%] h-[480px] w-[480px] rounded-full bg-brand/10 blur-3xl"></div>
+      <!-- Mobile order: headline → image → bullets/CTA. Desktop: image left, copy right. -->
+      <div class="relative mx-auto grid max-w-6xl gap-x-14 gap-y-7 px-4 pt-7 pb-12 sm:px-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:pt-14 lg:pb-20">
+        <!-- Headline block -->
+        <div class="lg:col-start-2 lg:self-end">
+          <span class="inline-flex items-center gap-2 rounded-full bg-brand-tint px-3.5 py-1.5 text-xs font-extrabold tracking-wider text-brand-dark uppercase">
+            <Icon name="award" class="h-4 w-4" />{d.hero.eyebrow}
+          </span>
+          <h1 class="mt-5 text-[2rem] leading-[1.08] font-extrabold tracking-tight text-ink sm:text-5xl lg:text-[3.2rem]">{d.hero.headline}</h1>
+          <div class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <Stars rating={d.hero.rating} class="h-6 w-6" />
+            <span class="text-lg font-extrabold">{d.hero.rating.toFixed(1)}<span class="text-sm font-semibold text-faint">/5</span></span>
+            <span class="text-sm font-medium text-muted">{d.hero.ratingLabel}</span>
+          </div>
+        </div>
+
+        <!-- Product image -->
+        <div class="relative lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-center">
+          <div class="relative mx-auto flex aspect-square max-w-[320px] items-center justify-center rounded-[36px] bg-white shadow-[0_40px_80px_-40px_color-mix(in_oklab,var(--brand)_55%,transparent)] ring-1 ring-brand/10 sm:max-w-[440px] lg:max-w-[520px]">
+            <div class="absolute inset-8 rounded-full bg-[radial-gradient(circle,var(--color-brand-tint),transparent_70%)]"></div>
+            <ProductArt name={d.title} color={d.themeColor} shape={d.shape} image={d.image} subtitle={d.format.split("·")[0]} class="relative h-[78%] w-auto drop-shadow-xl" loading="eager" />
+            <div class="absolute -top-3 -right-3 rotate-6 sm:-top-4 sm:-right-4">
+              <GuaranteeSeal days={d.guarantee.days} class="h-20 w-20 drop-shadow-lg sm:h-32 sm:w-32" />
+            </div>
+            <span class="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-white px-4 py-1.5 text-xs font-bold whitespace-nowrap text-muted shadow ring-1 ring-sand">{d.format}</span>
+          </div>
+        </div>
+
+        <!-- Bullets + CTA -->
+        <div class="lg:col-start-2 lg:self-start">
+          <p class="text-lg leading-relaxed text-muted">{d.hero.subheadline}</p>
+          <ul class="mt-6 space-y-3">
+            {d.hero.bullets.map((b) => (
+              <li class="flex items-start gap-3 text-[16px] font-semibold text-ink">
+                <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand text-white"><Icon name="check" class="h-3.5 w-3.5" strokeWidth={3} /></span>{b}
+              </li>
+            ))}
+          </ul>
+
+          {fromPrice && (
+            <p class="mt-7 flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
+              Official price from <span class="text-2xl font-extrabold text-ink">{money(fromPrice)}</span> per bottle
+              {fromCompare?.compareAt && <span class="text-faint line-through">{money(fromCompare.compareAt / fromCompare.bottles)}</span>}
+            </p>
+          )}
+          <a id="hero-cta" href={ctaHref} {...ctaAttrs} data-cta="hero" class="group mt-4 flex w-full items-center justify-center gap-3 rounded-2xl bg-brand px-6 py-5 text-center text-lg font-extrabold text-white shadow-[0_18px_36px_-14px_color-mix(in_oklab,var(--brand)_80%,transparent)] transition-all hover:-translate-y-0.5 hover:bg-brand-dark sm:w-auto sm:px-8">
+            {d.hero.ctaText} <Icon name="arrow" class="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1" strokeWidth={2.5} />
+          </a>
+          <p class="mt-3 flex items-center gap-2 text-sm text-muted"><Icon name="lock" class="h-4 w-4 shrink-0 text-brand" />{d.hero.ctaNote}</p>
+        </div>
+      </div>
+
+      <!-- Trust badges strip -->
+      {d.badges.length > 0 && (
+        <div class="relative border-y border-brand/15 bg-white">
+          <ul class="mx-auto grid max-w-6xl grid-cols-2 gap-4 px-4 py-5 sm:px-6 md:grid-cols-4">
+            {d.badges.map((b, i) => (
+              <li class="flex items-center justify-center gap-2.5 text-sm font-bold text-ink">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand ring-1 ring-brand/20"><Icon name={badgeIcons[i % badgeIcons.length]} class="h-[18px] w-[18px]" /></span>{b}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+
+    <!-- ============ SALES COPY ============ -->
+    <section class="py-20 lg:py-24">
+      <div class="mx-auto grid max-w-6xl gap-12 px-4 sm:px-6 lg:grid-cols-[1.35fr_0.65fr]">
+        <div>
+          <p class="eyebrow text-brand">Our review</p>
+          <h2 class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{d.storyHeading}</h2>
+          <div class="prose prose-lg mt-6 max-w-none prose-p:text-muted prose-strong:text-ink prose-a:text-brand">
+            <Content />
+          </div>
+        </div>
+        <aside class="lg:pt-10">
+          <div class="sticky top-6 rounded-[28px] border border-sand bg-white p-7 shadow-[0_20px_50px_-30px_rgba(23,32,27,0.35)]">
+            <div class="flex items-center gap-4 border-b border-sand pb-5">
+              <span class="flex h-16 w-16 flex-col items-center justify-center rounded-2xl bg-brand text-white">
+                <span class="text-2xl leading-none font-extrabold">{d.hero.rating.toFixed(1)}</span>
+                <span class="text-[9px] font-bold tracking-wider uppercase opacity-80">of 5</span>
+              </span>
+              <div>
+                <p class="font-extrabold text-ink">{d.hero.ratingLabel}</p>
+                <Stars rating={d.hero.rating} class="h-4 w-4" />
+              </div>
+            </div>
+            <p class="eyebrow mt-5 text-faint">Audit result · 4 of 4 passed</p>
+            <ul class="mt-3 space-y-2.5 text-sm font-semibold">
+              {auditScreens.map((s) => <li class="flex items-center gap-2.5"><Icon name="check-circle" class="h-5 w-5 text-brand" />{s}</li>)}
+            </ul>
+            <dl class="mt-5 grid grid-cols-2 gap-3 rounded-2xl bg-paper p-4 text-sm">
+              <div><dt class="text-xs text-faint">Category</dt><dd class="font-semibold">{category?.data.name}</dd></div>
+              <div><dt class="text-xs text-faint">Supply</dt><dd class="font-semibold">{d.format.split("·")[1]?.trim() ?? d.format}</dd></div>
+            </dl>
+            <a href={pricingHref} {...(pricingHref === ctaHref ? ctaAttrs : {})} data-cta="sidebar" class="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-brand px-5 py-3.5 text-sm font-extrabold text-white hover:bg-brand-dark">See official pricing <Icon name="arrow" class="h-4 w-4" /></a>
+          </div>
+        </aside>
+      </div>
+
+      {d.highlights.length > 0 && (
+        <div class="mx-auto mt-16 grid max-w-6xl gap-5 px-4 sm:px-6 md:grid-cols-3">
+          {d.highlights.map((h, i) => (
+            <div class="rounded-3xl border-t-4 border-brand bg-brand-soft p-7">
+              <span class="flex h-10 w-10 items-center justify-center rounded-full bg-white text-lg font-extrabold text-brand shadow-sm">{i + 1}</span>
+              <h3 class="mt-5 text-lg font-extrabold">{h.title}</h3>
+              <p class="mt-2 leading-relaxed text-muted">{h.text}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+
+    <!-- ============ INGREDIENTS ============ -->
+    <section class="bg-paper py-20 lg:py-24">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6">
+        <div class="mx-auto max-w-2xl text-center">
+          <p class="eyebrow text-brand">Full label disclosure</p>
+          <h2 class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{d.ingredientsHeading}</h2>
+          {d.ingredientsIntro && <p class="mt-4 text-muted">{d.ingredientsIntro}</p>}
+        </div>
+        <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {d.ingredients.map((ing) => (
+            <div class="rounded-3xl border border-sand border-l-4 border-l-brand bg-white p-6 shadow-[0_8px_24px_-20px_rgba(23,32,27,0.4)]">
+              <div class="flex items-start justify-between gap-3">
+                <h3 class="text-lg font-extrabold leading-snug">{ing.name}</h3>
+                <span class="shrink-0 rounded-full bg-brand-tint px-3 py-1 text-xs font-extrabold text-brand-dark">{ing.amount}</span>
+              </div>
+              <p class="mt-3 text-[15px] leading-relaxed text-muted">{ing.text}</p>
+            </div>
+          ))}
+        </div>
+        <p class="mt-8 text-center text-xs text-faint">Ingredient amounts per serving as stated on the manufacturer's official label at the time of review.</p>
+      </div>
+    </section>
+
+    <!-- ============ PRICING (optional) ============ -->
+    {d.pricing.enabled && pkgs.length > 0 && <PricingTable product={product} />}
+
+    <!-- ============ GUARANTEE ============ -->
+    <section class="pb-20 lg:pb-24">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6">
+        <div class="flex flex-col items-center gap-8 rounded-[32px] border-2 border-dashed border-brand/35 bg-brand-soft p-8 text-center md:flex-row md:p-12 md:text-left">
+          <GuaranteeSeal days={d.guarantee.days} class="h-40 w-40 shrink-0 md:h-48 md:w-48" />
+          <div>
+            <p class="eyebrow text-brand">Risk-free for {d.guarantee.days} days</p>
+            <h2 class="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">{d.guarantee.heading}</h2>
+            <p class="mt-4 leading-relaxed text-muted">{d.guarantee.text}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ ============ -->
+    {d.faqs.length > 0 && (
+      <section class="border-t border-sand bg-paper py-20">
+        <div class="mx-auto max-w-3xl px-4 sm:px-6">
+          <h2 class="text-center text-3xl font-extrabold tracking-tight">Frequently asked questions</h2>
+          <div class="mt-10"><Faq items={d.faqs} accent="text-brand" /></div>
+        </div>
+      </section>
+    )}
+
+    <!-- ============ FINAL CTA ============ -->
+    <section class="relative overflow-hidden bg-brand py-16 text-white lg:py-20">
+      <div class="pointer-events-none absolute -right-20 -bottom-24 h-80 w-80 rounded-full bg-white/10"></div>
+      <div class="pointer-events-none absolute -top-24 -left-10 h-64 w-64 rounded-full bg-black/10"></div>
+      <div class="relative mx-auto flex max-w-5xl flex-col items-center gap-10 px-4 text-center sm:px-6 md:flex-row md:text-left">
+        <div class="flex h-48 shrink-0 items-center justify-center rounded-[28px] bg-white/95 p-5 shadow-2xl">
+          <ProductArt name={d.title} color={d.themeColor} shape={d.shape} image={d.image} count={3} class="h-full w-auto" />
+        </div>
+        <div>
+          <h2 class="text-3xl font-extrabold tracking-tight sm:text-4xl">{d.finalCta.heading}</h2>
+          <p class="mt-4 text-lg text-white/85">{d.finalCta.text}</p>
+          <a href={ctaHref} {...ctaAttrs} data-cta="final" class="group mt-7 inline-flex items-center gap-3 rounded-2xl bg-white px-8 py-4 text-lg font-extrabold text-brand-dark shadow-xl transition-transform hover:-translate-y-0.5">
+            {d.hero.ctaText} <Icon name="arrow" class="h-5 w-5 transition-transform group-hover:translate-x-1" strokeWidth={2.5} />
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <LegalFooter />
+
+  <!-- ============ Sticky mobile CTA ============ -->
+  <div id="sticky-cta" class="fixed inset-x-0 bottom-0 z-50 translate-y-full border-t border-sand bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-10px_30px_-12px_rgba(0,0,0,0.25)] backdrop-blur transition-transform duration-300 md:hidden" aria-hidden="true">
+    <div class="flex items-center gap-3">
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-sm font-extrabold text-ink">{d.title}</p>
+        <p class="text-xs text-muted">{fromPrice ? <>From <strong class="text-ink">{money(fromPrice)}</strong>/bottle · </> : null}{d.guarantee.days}-day guarantee</p>
+      </div>
+      <a href={ctaHref} {...ctaAttrs} data-cta="sticky" tabindex="-1" class="flex shrink-0 items-center gap-1.5 rounded-xl bg-brand px-5 py-3 text-sm font-extrabold text-white shadow-lg">
+        Order now <Icon name="arrow" class="h-4 w-4" strokeWidth={2.5} />
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Show the sticky mobile CTA once the hero button scrolls out of view,
+    // and hide it again while the pricing table is on screen.
+    const bar = document.getElementById("sticky-cta");
+    const hero = document.getElementById("hero-cta");
+    const pricing = document.getElementById("pricing");
+    if (bar && hero && "IntersectionObserver" in window) {
+      let heroVisible = true, pricingVisible = false;
+      const update = () => {
+        const show = !heroVisible && !pricingVisible;
+        bar.classList.toggle("translate-y-full", !show);
+        bar.setAttribute("aria-hidden", String(!show));
+        bar.querySelector("a")?.setAttribute("tabindex", show ? "0" : "-1");
+      };
+      new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting || e.boundingClientRect.top > 0; update(); }).observe(hero);
+      if (pricing) new IntersectionObserver(([e]) => { pricingVisible = e.isIntersecting; update(); }, { threshold: 0.15 }).observe(pricing);
+    }
+  </script>
+</Base>

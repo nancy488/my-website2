@@ -1,0 +1,16 @@
+# ---- Legacy URLs from the old static-HTML site -> new Astro routes ----
+/review.html     product=:product   /guides/:product/    301
+/category.html   cat=:cat           /category/:cat/      301
+/index.html                         /                    301
+/about.html                         /about/              301
+/contact.html                       /contact/            301
+/privacy-policy.html                /privacy-policy/     301
+/terms.html                         /terms/              301
+/disclaimer.html                    /disclaimer/         301
+/methodology.html                   /methodology/        301
+/editorial-team.html                /editorial-team/     301
+/ingredient-guides.html             /ingredient-guides/  301
+/home-remedies.html                 /home-remedies/      301
+
+# ---- Subdomain routing for product landing pages (enabled in a later step) ----
+# Example: https://serenova-night.supplstore.com/*  /products/serenova-night/:splat  200!

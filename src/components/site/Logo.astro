@@ -1,0 +1,16 @@
+---
+import site from "../../data/site.json";
+interface Props { compact?: boolean; href?: string }
+const { compact = false, href = "/" } = Astro.props;
+---
+<a href={href} class="group flex shrink-0 items-center gap-3" aria-label={`${site.name} home`}>
+  <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-forest text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.2)]">
+    <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8.5 3.5h7M9.5 3.5v5.2L4.8 17a1.6 1.6 0 001.4 2.4h11.6a1.6 1.6 0 001.4-2.4l-4.7-8.3V3.5" /><path d="M7 14.5h10" stroke="#D9B27A" />
+    </svg>
+  </span>
+  <span class="leading-none">
+    <span class="block font-serif text-[1.35rem] font-bold tracking-tight text-ink">{site.name}</span>
+    {!compact && <span class="mt-1 block text-[10px] font-bold tracking-[0.18em] text-faint uppercase">{site.tagline}</span>}
+  </span>
+</a>

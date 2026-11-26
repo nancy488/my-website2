@@ -1,0 +1,132 @@
+---
+import { getCollection } from "astro:content";
+import Logo from "./Logo.astro";
+import Icon from "../Icon.astro";
+import site from "../../data/site.json";
+import { productUrl, guideUrl, categoryUrl } from "../../lib/utils";
+
+const [products, guides, categories] = await Promise.all([
+  getCollection("products"),
+  getCollection("guides"),
+  getCollection("categories"),
+]);
+const catName = Object.fromEntries(categories.map((c) => [c.id, c.data.name]));
+
+const counts: Record<string, number> = {};
+[...products, ...guides].forEach((e) => (counts[e.data.category.id] = (counts[e.data.category.id] ?? 0) + 1));
+const navCategories = categories.filter((c) => counts[c.id]).sort((a, b) => (counts[b.id] ?? 0) - (counts[a.id] ?? 0));
+
+const searchIndex = [
+  ...products.map((p) => ({ t: p.data.title, c: catName[p.data.category.id], u: productUrl(p.id), k: "Review" })),
+  ...guides.map((g) => ({ t: g.data.title, c: catName[g.data.category.id], u: guideUrl(g.id), k: "Buyer guide" })),
+];
+
+const nav = [
+  { label: "Reviews", href: "/#featured" },
+  { label: "How We Evaluate", href: "/methodology/" },
+  { label: "About", href: "/about/" },
+  { label: "Contact", href: "/contact/" },
+];
+---
+<div class="bg-forest text-[13px] text-white/85">
+  <div class="container-x flex items-center justify-center gap-2 py-2 text-center">
+    <Icon name="info" class="hidden h-4 w-4 shrink-0 text-[#D9B27A] sm:block" />
+    <p>{site.disclosureShort} <a href="/disclaimer/#affiliate-disclosure" class="font-semibold text-white underline decoration-white/40 underline-offset-2 hover:decoration-white">How we make money</a></p>
+  </div>
+</div>
+
+<header id="site-header" class="sticky top-0 z-40 border-b border-sand bg-paper/90 backdrop-blur-md">
+  <div class="container-x flex h-[72px] items-center justify-between gap-6">
+    <Logo />
+
+    <nav class="hidden items-center gap-1 lg:flex" aria-label="Main">
+      <a href={nav[0].href} class="rounded-full px-4 py-2 text-sm font-semibold text-ink/80 hover:bg-cream hover:text-ink">{nav[0].label}</a>
+      <div class="group relative">
+        <button type="button" class="flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold text-ink/80 hover:bg-cream hover:text-ink" aria-haspopup="true">
+          Categories <Icon name="chevron" class="h-4 w-4 transition-transform group-focus-within:rotate-180 group-hover:rotate-180" />
+        </button>
+        <div class="invisible absolute top-full left-1/2 z-50 w-[min(560px,80vw)] -translate-x-1/2 pt-3 opacity-0 transition-all duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+          <div class="grid grid-cols-2 gap-1 rounded-2xl border border-sand bg-white p-3 shadow-[0_18px_50px_-12px_rgba(23,32,27,0.25)]">
+            {navCategories.map((c) => (
+              <a href={categoryUrl(c.id)} class="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-ink/85 hover:bg-paper hover:text-ink">
+                {c.data.name}
+                <span class="rounded-full bg-cream px-2 py-0.5 text-[11px] font-bold text-faint">{counts[c.id]}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+      {nav.slice(1).map((item) => (
+        <a href={item.href} class="rounded-full px-4 py-2 text-sm font-semibold text-ink/80 hover:bg-cream hover:text-ink">{item.label}</a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <button type="button" data-search-toggle class="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink/75 hover:border-forest/40 hover:text-ink md:w-auto md:gap-2 md:px-4" aria-label="Search reviews" aria-expanded="false" aria-controls="site-search">
+        <Icon name="search" class="h-4 w-4" />
+        <span class="hidden text-sm font-medium md:inline">Search</span>
+      </button>
+      <a href="/#featured" class="btn hidden bg-forest py-2.5 text-white hover:bg-forest-dark md:inline-flex">Top picks</a>
+      <button type="button" data-menu-toggle class="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white lg:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+        <Icon name="menu" class="h-5 w-5" />
+      </button>
+    </div>
+  </div>
+
+  <!-- Search panel -->
+  <div id="site-search" class="hidden border-t border-sand bg-white">
+    <div class="container-x py-4">
+      <label class="flex items-center gap-3 rounded-2xl border border-line bg-paper px-4 py-3 focus-within:border-forest/50">
+        <Icon name="search" class="h-5 w-5 text-faint" />
+        <input data-search-input type="search" placeholder="Search supplements, brands or categories…" autocomplete="off" class="w-full bg-transparent text-[15px] placeholder:text-faint focus:outline-none" aria-label="Search" />
+      </label>
+      <div data-search-results class="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-3"></div>
+    </div>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="hidden border-t border-sand bg-white lg:hidden">
+    <nav class="container-x grid gap-1 py-4" aria-label="Mobile">
+      {nav.map((item) => <a href={item.href} class="rounded-xl px-3 py-3 text-[15px] font-semibold hover:bg-paper">{item.label}</a>)}
+      <p class="eyebrow mt-3 px-3 text-faint">Categories</p>
+      <div class="grid grid-cols-2 gap-1">
+        {navCategories.map((c) => <a href={categoryUrl(c.id)} class="rounded-xl px-3 py-2.5 text-sm text-ink/80 hover:bg-paper">{c.data.name}</a>)}
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script is:inline type="application/json" id="search-index" set:html={JSON.stringify(searchIndex)} />
+
+<script>
+  const header = document.getElementById("site-header")!;
+  const toggle = (btnSel: string, panelId: string, other: string) => {
+    const btn = header.querySelector<HTMLButtonElement>(btnSel)!;
+    const panel = document.getElementById(panelId)!;
+    btn.addEventListener("click", () => {
+      const open = panel.classList.toggle("hidden") === false;
+      btn.setAttribute("aria-expanded", String(open));
+      document.getElementById(other)?.classList.add("hidden");
+      if (open) panel.querySelector<HTMLInputElement>("input")?.focus();
+    });
+  };
+  toggle("[data-search-toggle]", "site-search", "mobile-menu");
+  toggle("[data-menu-toggle]", "mobile-menu", "site-search");
+
+  const index: { t: string; c: string; u: string; k: string }[] = JSON.parse(document.getElementById("search-index")!.textContent || "[]");
+  const input = header.querySelector<HTMLInputElement>("[data-search-input]")!;
+  const results = header.querySelector<HTMLDivElement>("[data-search-results]")!;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]!);
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    if (!q) return (results.innerHTML = "");
+    const hits = index.filter((i) => i.t.toLowerCase().includes(q) || i.c.toLowerCase().includes(q)).slice(0, 9);
+    results.innerHTML = hits.length
+      ? hits.map((h) => `<a href="${h.u}" class="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 hover:bg-paper"><span><span class="block text-[11px] font-bold uppercase tracking-wider text-gold">${esc(h.c)} · ${h.k}</span><span class="font-serif text-base font-bold">${esc(h.t)}</span></span><span class="text-faint">→</span></a>`).join("")
+      : `<p class="px-3 py-3 text-sm text-muted">No matches for “${esc(input.value)}”.</p>`;
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") results.querySelector<HTMLAnchorElement>("a")?.click();
+    if (e.key === "Escape") header.querySelector<HTMLButtonElement>("[data-search-toggle]")!.click();
+  });
+</script>

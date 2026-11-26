@@ -1,0 +1,12 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import Icon from "../components/Icon.astro";
+---
+<SiteLayout title="Message sent — SupplStore" noindex>
+  <section class="container-x flex flex-col items-center py-28 text-center">
+    <span class="flex h-16 w-16 items-center justify-center rounded-full bg-sage text-forest"><Icon name="check" class="h-8 w-8" strokeWidth={2.5} /></span>
+    <h1 class="mt-6 font-serif text-4xl font-bold">Thanks, your message is on its way.</h1>
+    <p class="mt-3 max-w-md text-muted">Our editorial team will reply within one business day (48 hours for legal and press enquiries).</p>
+    <a href="/" class="btn mt-8 bg-forest text-white hover:bg-forest-dark">Back to reviews</a>
+  </section>
+</SiteLayout>

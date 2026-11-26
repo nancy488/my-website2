@@ -1,0 +1,221 @@
+---
+import { getCollection } from "astro:content";
+import SiteLayout from "../layouts/SiteLayout.astro";
+import ProductCard from "../components/site/ProductCard.astro";
+import GuideCard from "../components/site/GuideCard.astro";
+import ProductArt from "../components/ProductArt.astro";
+import Stars from "../components/Stars.astro";
+import Icon from "../components/Icon.astro";
+import Faq from "../components/Faq.astro";
+import home from "../data/home.json";
+import site from "../data/site.json";
+import { productUrl, categoryUrl, buildMonth } from "../lib/utils";
+
+const products = (await getCollection("products")).sort((a, b) => a.data.order - b.data.order);
+const featured = products.filter((p) => p.data.featured);
+const guides = await getCollection("guides");
+const categories = await getCollection("categories");
+const catName = Object.fromEntries(categories.map((c) => [c.id, c.data.name]));
+
+const counts: Record<string, number> = {};
+[...products, ...guides].forEach((e) => (counts[e.data.category.id] = (counts[e.data.category.id] ?? 0) + 1));
+const activeCats = categories.filter((c) => counts[c.id]).sort((a, b) => counts[b.id] - counts[a.id]);
+
+const stats = [
+  { value: String(products.length + guides.length), label: "Products reviewed" },
+  { value: String(activeCats.length), label: "Wellness categories" },
+  { value: "4", label: "Audit screens per product" },
+  { value: "0", label: "Paid placements, ever" },
+];
+const stepIcons = ["shield", "label", "factory", "refund"];
+const { hero, evaluate } = home;
+---
+<SiteLayout title={`${site.name} — Independent Supplement Reviews & Research`}>
+
+  <!-- ===================== HERO ===================== -->
+  <section class="relative overflow-hidden border-b border-sand">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(31,61,46,0.09)_1px,transparent_0)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"></div>
+    <div class="pointer-events-none absolute -top-40 right-[-10%] h-[520px] w-[520px] rounded-full bg-[#E8DFC8]/60 blur-3xl"></div>
+
+    <div class="container-x relative grid items-center gap-14 py-16 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
+      <div>
+        <span class="inline-flex items-center gap-2 rounded-full border border-[#C8D9C2] bg-sage px-4 py-1.5 text-xs font-bold tracking-wide text-forest uppercase">
+          <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-forest/50"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-forest"></span></span>
+          {hero.eyebrow}
+        </span>
+        <h1 class="mt-7 font-serif text-[2.6rem] leading-[1.04] font-bold tracking-tight text-ink sm:text-6xl lg:text-[4.1rem]">
+          {hero.headline} <em class="font-semibold text-gold not-italic sm:italic">{hero.headlineEmphasis}</em>
+        </h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted">{hero.subheadline}</p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a href={hero.primaryCta.href} class="btn bg-forest px-7 py-3.5 text-[15px] text-white shadow-[0_10px_24px_-10px_rgba(31,61,46,0.7)] hover:bg-forest-dark">
+            {hero.primaryCta.text} <Icon name="arrow" class="h-4 w-4" />
+          </a>
+          <a href={hero.secondaryCta.href} class="btn border border-line bg-white px-7 py-3.5 text-[15px] text-ink hover:border-forest/40">{hero.secondaryCta.text}</a>
+        </div>
+        <ul class="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-ink/80">
+          {hero.trustPoints.map((t) => (
+            <li class="flex items-center gap-2"><Icon name="check-circle" class="h-5 w-5 text-forest" />{t}</li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Editor's picks "lab report" card -->
+      <div class="relative">
+        <div class="absolute -inset-3 -z-0 rotate-2 rounded-[34px] border border-sand bg-white/50"></div>
+        <div class="relative rounded-[30px] border border-sand bg-white p-6 shadow-[0_30px_60px_-30px_rgba(23,32,27,0.35)] sm:p-8">
+          <div class="flex items-center justify-between border-b border-dashed border-line pb-5">
+            <div>
+              <p class="eyebrow text-gold">Lab report</p>
+              <h2 class="mt-1 font-serif text-2xl font-bold">Editor's top picks</h2>
+            </div>
+            <span class="rounded-full bg-cream px-3 py-1.5 text-[11px] font-bold text-muted">Updated {buildMonth}</span>
+          </div>
+          <ol class="divide-y divide-sand">
+            {featured.slice(0, 3).map((p, i) => (
+              <li style={`--brand:${p.data.themeColor}`}>
+                <a href={productUrl(p.id)} class="group flex items-center gap-4 py-4">
+                  <span class="w-5 font-serif text-lg font-bold text-faint">{i + 1}</span>
+                  <span class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-brand-soft p-1.5">
+                    <ProductArt name={p.data.title} color={p.data.themeColor} shape={p.data.shape} image={p.data.image} class="h-full w-auto" loading="eager" />
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block text-[11px] font-bold tracking-wider text-brand uppercase">{catName[p.data.category.id]}</span>
+                    <span class="block truncate font-serif text-lg font-bold text-ink group-hover:text-brand-dark">{p.data.title}</span>
+                    <span class="mt-0.5 flex items-center gap-1.5 text-xs text-muted"><Stars rating={p.data.hero.rating} class="h-3.5 w-3.5" /> {p.data.hero.rating.toFixed(1)} / 5</span>
+                  </span>
+                  <Icon name="arrow" class="h-5 w-5 shrink-0 text-faint transition-all group-hover:translate-x-1 group-hover:text-brand" />
+                </a>
+              </li>
+            ))}
+          </ol>
+          <div class="mt-2 flex items-start gap-3 rounded-2xl bg-paper p-4 text-xs leading-relaxed text-muted">
+            <Icon name="shield" class="h-5 w-5 shrink-0 text-forest" />
+            <p>Every pick passed all four audit screens. Scores are SupplStore editorial ratings, not customer reviews.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats band -->
+    <div class="relative border-t border-sand bg-white/70">
+      <dl class="container-x grid grid-cols-2 divide-sand py-8 lg:grid-cols-4 lg:divide-x">
+        {stats.map((s) => (
+          <div class="flex flex-col px-2 py-3 text-center lg:px-6">
+            <dt class="order-2 text-xs font-semibold tracking-wider text-faint uppercase">{s.label}</dt>
+            <dd class="font-serif text-4xl font-bold text-forest">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- ===================== FEATURED REVIEWS ===================== -->
+  <section id="featured" class="scroll-mt-24 py-20 lg:py-24">
+    <div class="container-x">
+      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <div class="max-w-2xl">
+          <p class="eyebrow text-gold">Featured supplement reviews</p>
+          <h2 class="mt-3 font-serif text-4xl font-bold tracking-tight sm:text-5xl">This month's highest-rated formulas</h2>
+          <p class="mt-4 text-lg text-muted">In-depth reviews with full ingredient breakdowns, official pricing and refund terms, all checked against the manufacturer's own source.</p>
+        </div>
+        <a href="/methodology/" class="inline-flex shrink-0 items-center gap-2 text-sm font-bold text-forest hover:underline">How we score products <Icon name="arrow" class="h-4 w-4" /></a>
+      </div>
+      <div class="mt-12 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+        {featured.map((p, i) => <ProductCard product={p} categoryName={catName[p.data.category.id]} rank={i + 1} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CATEGORIES ===================== -->
+  <section class="border-y border-sand bg-cream/50 py-20">
+    <div class="container-x">
+      <div class="max-w-2xl">
+        <p class="eyebrow text-gold">Browse by goal</p>
+        <h2 class="mt-3 font-serif text-4xl font-bold tracking-tight">Find reviews by wellness category</h2>
+      </div>
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {activeCats.map((c) => (
+          <a href={categoryUrl(c.id)} class="group flex flex-col rounded-2xl border border-sand bg-white p-5 transition-all hover:-translate-y-0.5 hover:border-forest/30 hover:shadow-[0_14px_30px_-20px_rgba(23,32,27,0.4)]">
+            <span class="flex items-center justify-between">
+              <span class="font-serif text-lg font-bold">{c.data.name}</span>
+              <span class="rounded-full bg-sage px-2.5 py-0.5 text-xs font-bold text-forest">{counts[c.id]}</span>
+            </span>
+            <span class="mt-2 text-[11px] leading-relaxed font-semibold tracking-wider text-faint">{c.data.subTag}</span>
+            <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-forest">View reviews <Icon name="arrow" class="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HOW WE EVALUATE ===================== -->
+  <section id="how-we-evaluate" class="relative scroll-mt-24 overflow-hidden bg-forest py-20 text-white lg:py-28">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.07)_1px,transparent_0)] [background-size:24px_24px]"></div>
+    <div class="container-x relative">
+      <div class="grid gap-12 lg:grid-cols-[1fr_1.5fr]">
+        <div>
+          <p class="eyebrow text-[#D9B27A]">{evaluate.eyebrow}</p>
+          <h2 class="mt-3 font-serif text-4xl leading-tight font-bold sm:text-5xl">{evaluate.heading}</h2>
+          <p class="mt-5 text-lg leading-relaxed text-white/75">{evaluate.intro}</p>
+
+          <div class="mt-8 rounded-3xl border border-white/10 bg-white/5 p-6">
+            <p class="font-serif text-lg font-bold">What we never do</p>
+            <ul class="mt-4 space-y-3 text-[15px] text-white/80">
+              {evaluate.never.map((n) => <li class="flex gap-3"><Icon name="ban" class="mt-0.5 h-5 w-5 shrink-0 text-[#F0A693]" />{n}</li>)}
+            </ul>
+          </div>
+          <a href="/methodology/" class="btn mt-8 bg-white text-forest hover:bg-cream">Read the full methodology <Icon name="arrow" class="h-4 w-4" /></a>
+        </div>
+
+        <ol class="grid gap-5 sm:grid-cols-2">
+          {evaluate.steps.map((s, i) => (
+            <li class="relative rounded-3xl border border-white/10 bg-white/[0.06] p-7 backdrop-blur-sm transition-colors hover:bg-white/[0.09]">
+              <span class="absolute top-6 right-7 font-serif text-5xl font-bold text-white/10">0{i + 1}</span>
+              <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D9B27A]/15 text-[#E8C48F]"><Icon name={stepIcons[i]} class="h-6 w-6" /></span>
+              <h3 class="mt-6 font-serif text-xl font-bold">{s.title}</h3>
+              <p class="mt-3 text-[15px] leading-relaxed text-white/70">{s.text}</p>
+            </li>
+          ))}
+          <li class="flex items-center gap-4 rounded-3xl bg-[#D9B27A] p-6 text-forest-dark sm:col-span-2">
+            <Icon name="award" class="h-9 w-9 shrink-0" />
+            <p class="text-[15px] font-semibold">Fail any single screen and the product is not published. No exceptions for higher commissions.</p>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BUYER GUIDES ===================== -->
+  <section class="py-20 lg:py-24">
+    <div class="container-x">
+      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div class="max-w-2xl">
+          <p class="eyebrow text-gold">Buyer guides</p>
+          <h2 class="mt-3 font-serif text-4xl font-bold tracking-tight">Latest source-verified buyer guides</h2>
+          <p class="mt-4 text-muted">Shorter audits covering label claims, sourcing and official pricing for popular products.</p>
+        </div>
+      </div>
+      <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {guides.map((g) => <GuideCard guide={g} categoryName={catName[g.data.category.id]} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HOW WE MAKE MONEY + FAQ ===================== -->
+  <section class="border-t border-sand bg-white py-20 lg:py-24">
+    <div class="container-x grid gap-14 lg:grid-cols-[0.9fr_1.1fr]">
+      <div>
+        <p class="eyebrow text-gold">Questions, answered</p>
+        <h2 class="mt-3 font-serif text-4xl font-bold tracking-tight">Straight answers about how we work</h2>
+        <div class="mt-8 rounded-3xl border border-sand bg-paper p-7">
+          <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gold-soft text-gold"><Icon name="info" class="h-6 w-6" /></span>
+          <h3 class="mt-5 font-serif text-xl font-bold">How {site.name} makes money</h3>
+          <p class="mt-3 text-[15px] leading-relaxed text-muted">We're reader-supported. If you buy through a link on our site we may earn an affiliate commission, at no extra cost to you. That pays for our research. It never buys a review, a higher score or a spot on this page.</p>
+          <a href="/disclaimer/" class="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-forest hover:underline">Read our affiliate disclosure <Icon name="arrow" class="h-4 w-4" /></a>
+        </div>
+      </div>
+      <Faq items={home.faqs} />
+    </div>
+  </section>
+</SiteLayout>

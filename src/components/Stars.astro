@@ -1,0 +1,21 @@
+---
+/* Star rating, supports fractional fill. */
+interface Props { rating: number; class?: string; color?: string }
+const { rating, class: cls = "h-5 w-5", color = "var(--color-star)" } = Astro.props;
+const id = "s" + Math.random().toString(36).slice(2, 8);
+const stars = [0, 1, 2, 3, 4].map((i) => Math.max(0, Math.min(1, rating - i)));
+const d = "M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9L12 2.8z";
+---
+<span class="inline-flex items-center gap-0.5" role="img" aria-label={`Rated ${rating} out of 5`}>
+  {stars.map((fill, i) => (
+    <svg viewBox="0 0 24 24" class={cls} aria-hidden="true">
+      <defs>
+        <linearGradient id={`${id}-${i}`}>
+          <stop offset={`${fill * 100}%`} stop-color={color} />
+          <stop offset={`${fill * 100}%`} stop-color="#D9D5CA" />
+        </linearGradient>
+      </defs>
+      <path d={d} fill={`url(#${id}-${i})`} />
+    </svg>
+  ))}
+</span>

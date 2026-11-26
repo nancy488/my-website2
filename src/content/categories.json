@@ -1,0 +1,104 @@
+[
+  {
+    "id": "weight-management",
+    "name": "Weight Management",
+    "subTag": "METABOLISM \u00b7 LIPID BALANCE \u00b7 BODY COMPOSITION",
+    "introText": "Independent audits of metabolism and fat-loss support formulas \u2014 verified sourcing, transparent pricing, realistic timelines."
+  },
+  {
+    "id": "heart-circulation",
+    "name": "Heart & Circulation",
+    "subTag": "BLOOD FLOW \u00b7 NITRIC OXIDE \u00b7 CARDIO WELLNESS",
+    "introText": "Independent reviews of circulation and heart-support formulas, checked against official labels, doses and refund terms."
+  },
+  {
+    "id": "sensory-sleep-wellness",
+    "name": "Sensory & Sleep Wellness",
+    "subTag": "REST \u00b7 RECOVERY \u00b7 SENSORY BALANCE",
+    "introText": "Buyer guides for sleep and sensory-support formulas, checked against official ingredient and dosage claims."
+  },
+  {
+    "id": "mens-wellness",
+    "name": "Men's Wellness",
+    "subTag": "VITALITY \u00b7 PERFORMANCE \u00b7 HORMONE SUPPORT",
+    "introText": "Independent reviews of men's vitality and performance formulas, verified against official manufacturer sources."
+  },
+  {
+    "id": "blood-sugar-support",
+    "name": "Blood Sugar Support",
+    "subTag": "GLUCOSE BALANCE \u00b7 METABOLIC HEALTH",
+    "introText": "Audits of blood-sugar and metabolic-support supplements, with side-by-side official pricing."
+  },
+  {
+    "id": "joint-nerve-support",
+    "name": "Joint & Nerve Support",
+    "subTag": "MOBILITY \u00b7 FLEXIBILITY \u00b7 NERVE COMFORT",
+    "introText": "Buyer guides for joint mobility and nerve-comfort formulas, checked against label and sourcing claims."
+  },
+  {
+    "id": "digestive-wellness",
+    "name": "Digestive Wellness",
+    "subTag": "GUT HEALTH \u00b7 MICROBIOME \u00b7 REGULARITY",
+    "introText": "Independent audits of gut-health and digestive formulas, verified against official ingredient disclosures."
+  },
+  {
+    "id": "cognitive-support",
+    "name": "Cognitive Support",
+    "subTag": "FOCUS \u00b7 MEMORY \u00b7 MENTAL CLARITY",
+    "introText": "Reviews of focus and memory-support formulas, checked against official manufacturer claims and pricing."
+  },
+  {
+    "id": "dental-health",
+    "name": "Dental Health",
+    "subTag": "ORAL HYGIENE \u00b7 GUM HEALTH",
+    "introText": "Buyer guides for oral-care supplements, verified against official ingredient and sourcing claims."
+  },
+  {
+    "id": "general-wellness",
+    "name": "General Wellness",
+    "subTag": "DAILY FOUNDATION \u00b7 IMMUNE SUPPORT",
+    "introText": "Audits of everyday foundational-health formulas, checked against official label and pricing claims."
+  },
+  {
+    "id": "beauty",
+    "name": "Beauty",
+    "subTag": "SKIN \u00b7 HAIR \u00b7 NAILS FROM WITHIN",
+    "introText": "Independent reviews of beauty-from-within formulas, verified against official ingredient disclosures."
+  },
+  {
+    "id": "eye-health",
+    "name": "Eye Health",
+    "subTag": "VISION SUPPORT \u00b7 EYE COMFORT",
+    "introText": "Buyer guides for vision-support supplements, checked against official manufacturer claims."
+  },
+  {
+    "id": "womens-wellness",
+    "name": "Women's Wellness",
+    "subTag": "HORMONE BALANCE \u00b7 CYCLE SUPPORT",
+    "introText": "Audits of women's hormone and cycle-support formulas, verified against official sourcing claims."
+  },
+  {
+    "id": "nail-skin-health",
+    "name": "Nail & Skin Health",
+    "subTag": "STRENGTH \u00b7 HYDRATION \u00b7 REPAIR",
+    "introText": "Independent reviews of nail and skin-strength formulas, checked against official ingredient claims."
+  },
+  {
+    "id": "skin-health",
+    "name": "Skin Health",
+    "subTag": "HYDRATION \u00b7 BARRIER SUPPORT",
+    "introText": "Buyer guides for skin-barrier and hydration formulas, verified against official sourcing claims."
+  },
+  {
+    "id": "topical-pain-relief",
+    "name": "Topical Pain Relief",
+    "subTag": "JOINT COMFORT \u00b7 MUSCLE RECOVERY",
+    "introText": "Audits of topical joint and muscle-relief products, checked against official label claims."
+  },
+  {
+    "id": "pet-wellness",
+    "name": "Pet Wellness",
+    "subTag": "MOBILITY \u00b7 COAT HEALTH \u00b7 DAILY VITALITY",
+    "introText": "Independent reviews of pet mobility and wellness formulas, verified against official manufacturer sourcing."
+  }
+]

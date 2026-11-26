@@ -1,0 +1,12 @@
+---
+import Base from "./Base.astro";
+import Header from "../components/site/Header.astro";
+import Footer from "../components/site/Footer.astro";
+interface Props { title: string; description?: string; noindex?: boolean }
+const props = Astro.props;
+---
+<Base {...props} bodyClass="flex flex-col">
+  <Header />
+  <main class="flex-1"><slot /></main>
+  <Footer />
+</Base>

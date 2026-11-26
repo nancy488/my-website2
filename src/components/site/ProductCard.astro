@@ -1,0 +1,46 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ProductArt from "../ProductArt.astro";
+import Stars from "../Stars.astro";
+import Icon from "../Icon.astro";
+import { money, productUrl } from "../../lib/utils";
+
+interface Props { product: CollectionEntry<"products">; categoryName: string; rank?: number }
+const { product, categoryName, rank } = Astro.props;
+const d = product.data;
+const url = productUrl(product.id);
+const from = d.pricing.packages.length ? Math.min(...d.pricing.packages.map((p) => p.pricePerBottle)) : null;
+const label = d.hero.eyebrow.split("·")[0].trim();
+---
+<article style={`--brand:${d.themeColor}`} class="group relative flex flex-col overflow-hidden rounded-[28px] border border-sand bg-white shadow-[0_1px_2px_rgba(23,32,27,0.04),0_12px_32px_-18px_rgba(23,32,27,0.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-20px_rgba(23,32,27,0.3)]">
+  <a href={url} class="relative flex h-72 items-end justify-center overflow-hidden bg-brand-soft" tabindex="-1" aria-hidden="true">
+    <span class="absolute inset-x-0 top-0 h-1.5 bg-brand"></span>
+    <span class="absolute -right-16 -bottom-20 h-64 w-64 rounded-full bg-brand/10"></span>
+    <span class="absolute -top-10 -left-10 h-40 w-40 rounded-full bg-white/60"></span>
+    <span class="absolute top-5 left-5 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold tracking-wide text-brand-dark uppercase shadow-sm">
+      {rank && <span class="flex h-4 w-4 items-center justify-center rounded-full bg-brand text-[9px] text-white">{rank}</span>}{label}
+    </span>
+    <span class="absolute top-5 right-5 rounded-xl bg-white/90 px-2.5 py-1.5 text-center shadow-sm">
+      <span class="block font-serif text-lg leading-none font-bold text-ink">{d.hero.rating.toFixed(1)}</span>
+      <span class="block text-[9px] font-bold tracking-wider text-faint uppercase">Score</span>
+    </span>
+    <ProductArt name={d.title} color={d.themeColor} shape={d.shape} image={d.image} subtitle={d.format.split("·")[0]} class="relative h-56 w-auto translate-y-3 transition-transform duration-500 group-hover:-translate-y-0" />
+  </a>
+  <div class="flex flex-1 flex-col p-6 sm:p-7">
+    <p class="eyebrow text-brand">{categoryName}</p>
+    <h3 class="mt-2 font-serif text-2xl font-bold text-ink"><a href={url} class="after:absolute after:inset-0">{d.title}</a></h3>
+    <div class="mt-2 flex items-center gap-2 text-sm text-muted">
+      <Stars rating={d.hero.rating} class="h-4 w-4" />
+      <span class="font-semibold text-ink">{d.hero.rating.toFixed(1)}</span>
+      <span>Editor Score</span>
+    </div>
+    <p class="mt-4 text-[15px] leading-relaxed text-muted">{d.cardSummary}</p>
+    <dl class="mt-5 grid grid-cols-2 gap-3 border-t border-sand pt-5 text-sm">
+      {from && <div><dt class="text-xs text-faint">From</dt><dd class="font-semibold text-ink">{money(from)}<span class="font-normal text-muted">/bottle</span></dd></div>}
+      <div><dt class="text-xs text-faint">Guarantee</dt><dd class="font-semibold text-ink">{d.guarantee.days}-day refund</dd></div>
+    </dl>
+    <span class="relative mt-6 inline-flex items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-bold text-white transition-colors group-hover:bg-brand-dark">
+      Read the full review <Icon name="arrow" class="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+    </span>
+  </div>
+</article>

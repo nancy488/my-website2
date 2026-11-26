@@ -1,0 +1,55 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import ProductArt from "../../components/ProductArt.astro";
+import GuideCard from "../../components/site/GuideCard.astro";
+import Icon from "../../components/Icon.astro";
+import site from "../../data/site.json";
+import { categoryUrl, buildMonth } from "../../lib/utils";
+
+export async function getStaticPaths() {
+  const guides = await getCollection("guides");
+  return guides.map((g) => ({ params: { slug: g.id }, props: { guide: g } }));
+}
+const { guide } = Astro.props;
+const d = guide.data;
+const category = await getEntry(d.category);
+const related = (await getCollection("guides", (g) => g.data.category.id === d.category.id && g.id !== guide.id)).slice(0, 4);
+const checks = ["Official manufacturer source confirmed", "Labeled ingredients & serving size recorded", "Bundle pricing compared on the official page", "Refund window & auto-ship terms checked"];
+---
+<SiteLayout title={`${d.title} Buyer Guide — ${site.name}`} description={d.description}>
+  <article class="container-x py-12 lg:py-16">
+    <nav class="text-sm text-muted" aria-label="Breadcrumb">
+      <a href="/" class="hover:text-ink">Home</a><span class="mx-2 text-faint">/</span>
+      <a href={categoryUrl(d.category.id)} class="hover:text-ink">{category?.data.name}</a><span class="mx-2 text-faint">/</span>
+      <span class="text-ink">{d.title}</span>
+    </nav>
+    <div class="mt-8 grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+      <div class="flex h-80 items-center justify-center rounded-[28px] border border-sand bg-cream/70 p-8 lg:h-[440px]">
+        <ProductArt name={d.title} color={d.accentColor} shape={d.shape} image={d.image} class="h-full w-auto" loading="eager" />
+      </div>
+      <div>
+        <p class="eyebrow text-gold">{category?.data.name} · Buyer guide</p>
+        <h1 class="mt-3 font-serif text-4xl font-bold tracking-tight sm:text-5xl">{d.title}</h1>
+        <p class="mt-3 flex items-center gap-2 text-sm text-muted"><Icon name="clock" class="h-4 w-4" />Last checked {buildMonth} by the {site.name} editorial team</p>
+        <h2 class="mt-8 font-serif text-xl font-bold">Quick audit overview</h2>
+        <p class="mt-3 text-lg leading-relaxed text-muted">{d.description}</p>
+        <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+          {checks.map((c) => <li class="flex gap-2.5 rounded-2xl bg-white p-4 text-sm font-medium ring-1 ring-sand"><Icon name="check-circle" class="h-5 w-5 shrink-0 text-forest" />{c}</li>)}
+        </ul>
+        <a href={d.affiliateUrl} rel="sponsored nofollow noopener" target="_blank" class="btn mt-8 w-full bg-forest py-4 text-base text-white hover:bg-forest-dark sm:w-auto sm:px-10">
+          Visit the official {d.title} website <Icon name="arrow-up-right" class="h-4 w-4" />
+        </a>
+        <p class="mt-4 text-xs leading-relaxed text-faint">Affiliate link: {site.name} may earn a commission if you buy through this link, at no extra cost to you. {site.fdaDisclaimer}</p>
+      </div>
+    </div>
+  </article>
+  {related.length > 0 && (
+    <section class="border-t border-sand bg-cream/40 py-16">
+      <div class="container-x">
+        <h2 class="font-serif text-2xl font-bold">More in {category?.data.name}</h2>
+        <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{related.map((g) => <GuideCard guide={g} categoryName={category?.data.name ?? ""} />)}</div>
+      </div>
+    </section>
+  )}
+</SiteLayout>

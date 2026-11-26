@@ -1,0 +1,40 @@
+---
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/plus-jakarta-sans";
+import "../styles/global.css";
+import site from "../data/site.json";
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+  brand?: string; // per-product theme colour (landing pages)
+  bodyClass?: string;
+}
+const { title, description = site.defaultDescription, noindex = false, brand, bodyClass = "" } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+---
+<!doctype html>
+<html lang="en" style={brand ? `--brand: ${brand}` : undefined}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content={brand ?? "#1F3D2E"} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <slot name="head" />
+  </head>
+  <body class={`min-h-screen ${bodyClass}`}>
+    <slot />
+  </body>
+</html>
